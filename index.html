@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>출석체크 앱</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      width: 360px;
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .input-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    #message {
+      margin: 12px 0;
+      color: #2563eb;
+      font-weight: bold;
+    }
+
+    ul {
+      padding: 0;
+      list-style: none;
+      text-align: left;
+    }
+
+    li {
+      background: #eef2ff;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .reset {
+      margin-top: 12px;
+      background: #ef4444;
+    }
+
+    .reset:hover {
+      background: #dc2626;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>출석체크</h1>
+
+    <div class="input-box">
+      <input type="text" id="nameInput" placeholder="이름 입력" />
+      <button onclick="checkAttendance()">출석</button>
+    </div>
+
+    <p id="message"></p>
+
+    <h2>출석 명단</h2>
+    <ul id="attendanceList"></ul>
+
+    <button class="reset" onclick="resetAttendance()">초기화</button>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById("nameInput");
+    const attendanceList = document.getElementById("attendanceList");
+    const message = document.getElementById("message");
+
+    let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
+    renderList();
+
+    function checkAttendance() {
+      const name = nameInput.value.trim();
+
+      if (name === "") {
+        message.textContent = "이름을 입력해주세요.";
+        return;
+      }
+
+      const alreadyChecked = attendance.some(person => person.name === name);
+
+      if (alreadyChecked) {
+        message.textContent = name + "님은 이미 출석했습니다.";
+        nameInput.value = "";
+        return;
+      }
+
+      const now = new Date();
+      const time = now.toLocaleTimeString("ko-KR");
+
+      attendance.push({
+        name: name,
+        time: time
+      });
+
+      localStorage.setItem("attendance", JSON.stringify(attendance));
+
+      message.textContent = name + "님 출석 완료!";
+      nameInput.value = "";
+
+      renderList();
+    }
+
+    function renderList() {
+      attendanceList.innerHTML = "";
+
+      attendance.forEach(function(person, index) {
+        const li = document.createElement("li");
+        li.textContent = (index + 1) + ". " + person.name + " - " + person.time;
+        attendanceList.appendChild(li);
+      });
+    }
+
+    function resetAttendance() {
+      attendance = [];
+      localStorage.removeItem("attendance");
+      attendanceList.innerHTML = "";
+      message.textContent = "출석 명단이 초기화되었습니다.";
+    }
+
+    nameInput.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        checkAttendance();
+      }
+    });
+  </script>
+</body>
+</html>
